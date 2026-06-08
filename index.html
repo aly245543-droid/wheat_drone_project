@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intelligent Aerial Vision Team</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7f8;
+            color: #333;
+            direction: rtl;
+            text-align: center;
+            padding: 30px;
+        }
+        .container {
+            max-width: 600px;
+            background: white;
+            margin: 30px auto;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+        }
+        h1 { color: #2e7d32; margin-bottom: 5px; }
+        h3 { color: #666; font-weight: normal; margin-top: 5px; }
+        .upload-section {
+            border: 2px dashed #a5d6a7;
+            padding: 30px;
+            border-radius: 10px;
+            background: #f1f8e9;
+            cursor: pointer;
+            margin: 20px 0;
+        }
+        button {
+            background-color: #2e7d32;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+        }
+        button:hover { background-color: #1b5e20; }
+        #result-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 6px;
+            display: none;
+            font-size: 18px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Intelligent Aerial Vision Team 🌾</h1>
+        <h3>نظام الفحص الذكي لأمراض الحقول والنباتات</h3>
+        <hr style="border:0; border-top:1px solid #eee;">
+
+        <div class="upload-section" onclick="document.getElementById('imageFile').click()">
+            <p id="upload-text">اضغطي هنا لاختيار صورة السنبلة المراد فحصها 📷</p>
+            <input type="file" id="imageFile" accept="image/*" style="display:none;" onchange="updateName()">
+        </div>
+
+        <button onclick="uploadAndPredict()">بدء الفحص الذكي واكتشاف المرض 🚀</button>
+
+        <div id="result-box"></div>
+    </div>
+
+    <script>
+        function updateName() {
+            const file = document.getElementById('imageFile').files[0];
+            if(file) {
+                document.getElementById('upload-text').innerText = "تم اختيار الصورة: " + file.name;
+            }
+        }
+
+        function uploadAndPredict() {
+            const fileInput = document.getElementById('imageFile');
+            const resultBox = document.getElementById('result-box');
+
+            if (!fileInput.files[0]) {
+                resultBox.style.display = "block";
+                resultBox.style.backgroundColor = "#ffebee";
+                resultBox.style.color = "#c62828";
+                resultBox.innerHTML = "⚠️ الرجاء اختيار صورة أولاً!";
+                return;
+            }
+
+            resultBox.style.display = "block";
+            resultBox.style.backgroundColor = "#e3f2fd";
+            resultBox.style.color = "#0d47a1";
+            resultBox.innerHTML = "⏳ جاري استخلاص الميزات وحساب النسبة الطيفية للمصفوفة...";
+
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+
+            fetch('/predict', {
+                method: 'POST',
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.error) {
+                    resultBox.style.backgroundColor = "#ffebee";
+                    resultBox.style.color = "#c62828";
+                    resultBox.innerHTML = "❌ خطأ في السيرفر: " + data.error;
+                } else {
+                    resultBox.style.backgroundColor = "#e8f5e9";
+                    resultBox.style.color = "#2e7d32";
+                    resultBox.innerHTML = `📋 تشخيص الحالة: ${data.prediction}<br>🎯 نسبة دقة الفحص: ${data.confidence}`;
+                }
+            })
+            .catch(err => {
+                resultBox.style.backgroundColor = "#ffebee";
+                resultBox.style.color = "#c62828";
+                resultBox.innerHTML = "❌ فشل الاتصال بالسيرفر. تأكدي أن السيرفر يعمل في الـ Terminal.";
+            });
+        }
+    </script>
+</body>
+</html>
